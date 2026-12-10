@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>AnonChat – private conversations, your name stays yours</title>
+<meta name="description" content="AnonChat: codenames instead of identities, messages, files and calls encrypted on your own device, on a server you control. Windows, Android, Mac and Linux.">
+<meta name="theme-color" content="#f5f1e7">
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<script>try{document.documentElement.dataset.theme=localStorage.getItem("theme")==="dark"?"dark":"light"}catch(e){document.documentElement.dataset.theme="light"}</script>
+<!-- No external fonts or scripts: opening this page never contacts a third party, which matches what the app promises. -->
+<style>
+:root{--bg:#0a0a0b;--bg2:#101012;--ink:#f4efe3;--muted:#a8a190;--panel:#141416;--line:#2e2a1a;--gold:#e9b824;--gold-hi:#f8d977;--gold-lo:#b78910;--on-gold:#16110a;--gtext:#f2c94c;--theirs:#1e1e21;--ok:#3ecf8e;--warn:#ffb020;--grey:#6b675a;--glow:rgba(233,184,36,.17);color-scheme:dark;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);font-family:"Segoe UI",system-ui,-apple-system,"Helvetica Neue",sans-serif}
+:root[data-theme="light"]{--bg:#f5f1e7;--bg2:#ece6d6;--ink:#0f1f33;--muted:#53607a;--panel:#fffdf8;--line:#dcd5c1;--gold:#0e7c86;--gold-hi:#27a9a3;--gold-lo:#0a4f66;--on-gold:#ffffff;--gtext:#0a6670;--theirs:#e5edf0;--glow:rgba(14,124,134,.16);--grey:#98a0ad;--warn:#e4572e;color-scheme:light}
+*{box-sizing:border-box}html{scroll-padding-top:110px}
+body{margin:0;background:var(--bg);color:var(--ink);line-height:1.65;font-size:17px}
+a{color:inherit}.wrap{max-width:1080px;margin:0 auto;padding:0 22px}main{position:relative;isolation:isolate}
+h1,h2,.ver{font-family:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;font-weight:700;letter-spacing:-.015em}
+h3{margin:0 0 6px;font-size:18px}
+.gold,.ver{background:linear-gradient(135deg,var(--gold-hi),var(--gold) 50%,var(--gold-lo));-webkit-background-clip:text;background-clip:text;color:transparent}
+.top{position:sticky;top:0;z-index:5}nav{background:color-mix(in srgb,var(--bg) 85%,transparent);backdrop-filter:blur(12px);border-bottom:1px solid transparent;border-image:linear-gradient(90deg,transparent,var(--gold-lo),transparent) 1}
+nav .wrap{display:flex;align-items:center;gap:22px;height:62px}
+.brand{display:flex;align-items:center;gap:11px;font-weight:700;font-size:19px;letter-spacing:.01em;text-decoration:none;margin-right:auto}
+nav a.l{text-decoration:none;color:var(--muted);font-size:15px;transition:color .2s}nav a.l:hover{color:var(--gtext)}
+button{font:inherit;cursor:pointer}.tg{display:inline-flex;align-items:center;gap:7px;background:none;border:1px solid var(--line);color:var(--gtext);border-radius:999px;height:36px;padding:0 14px;font-weight:600;font-size:14px;transition:border-color .2s}.tg:hover{border-color:var(--gold)}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:13px 24px;border-radius:12px;font-weight:700;text-decoration:none;border:0;color:var(--on-gold);background:linear-gradient(135deg,var(--gold-hi),var(--gold) 55%,var(--gold-lo));box-shadow:0 10px 28px -12px var(--gold);transition:transform .15s,filter .15s}
+.btn:hover{transform:translateY(-1px);filter:brightness(1.07)}
+.btn.ghost{background:none;color:var(--gtext);border:1px solid var(--gold-lo);box-shadow:none}.btn.ghost:hover{background:var(--glow)}.btn[aria-disabled=true]{opacity:.4;pointer-events:none;box-shadow:none}
+.hero{position:relative;display:grid;grid-template-columns:1.05fr .95fr;gap:48px;align-items:center;padding:78px 0 60px}
+.hero::before{content:"";position:absolute;right:-12%;top:0;width:62%;aspect-ratio:1;background:radial-gradient(circle,var(--glow),transparent 66%);z-index:-1;pointer-events:none}
+h1{font-size:clamp(40px,6.2vw,68px);line-height:1.04;margin:0 0 20px}
+.lead{font-size:19px;color:var(--muted);max-width:34em;margin:0 0 28px}.cta{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.small{font-size:14px;color:var(--muted)}
+.chat{background:linear-gradient(180deg,var(--panel),var(--bg2));border:1px solid var(--line);border-radius:22px;padding:18px;box-shadow:0 0 0 1px var(--glow),0 40px 70px -38px var(--gold)}
+.chat header{display:flex;align-items:center;gap:10px;padding-bottom:12px;border-bottom:1px solid var(--line);font-weight:600}
+.dot{width:9px;height:9px;border-radius:50%;display:inline-block;background:var(--grey)}.dot.ok{background:var(--ok)}.dot.warn{background:var(--warn)}
+.msgs{display:flex;flex-direction:column;gap:10px;padding:16px 2px 4px}
+.m{max-width:82%;padding:9px 13px;border-radius:16px;font-size:15px;line-height:1.45;animation:in .5s both}
+.m b{display:block;font-size:12px;color:var(--gtext);font-weight:600}.m.t{background:var(--theirs);border-bottom-left-radius:4px}
+.m.me{align-self:flex-end;background:linear-gradient(135deg,var(--gold-hi),var(--gold));color:var(--on-gold);border-bottom-right-radius:4px;font-weight:500}.m.me i{display:flex;gap:6px;align-items:center;justify-content:flex-end;font-size:11px;font-style:normal;margin-top:3px;color:inherit;opacity:.8}
+.m:nth-child(2){animation-delay:.5s}.m:nth-child(3){animation-delay:1s}.m:nth-child(4){animation-delay:1.5s}
+@keyframes in{from{opacity:0;transform:translateY(8px)}}@media(prefers-reduced-motion:reduce){.m{animation:none}.btn{transition:none}}
+section{padding:60px 0;border-top:1px solid var(--line)}
+h2{font-size:clamp(28px,4vw,42px);margin:0 0 8px}h2::after{content:"";display:block;width:46px;height:3px;margin-top:14px;border-radius:2px;background:linear-gradient(90deg,var(--gold-hi),var(--gold-lo))}
+.sub{color:var(--muted);margin:16px 0 32px;max-width:42em}
+.latest{display:grid;grid-template-columns:.8fr 1.2fr;gap:38px}
+.ver{font-size:76px;line-height:1;display:inline-block}.tag{display:inline-block;margin-left:10px;font-family:"Segoe UI",system-ui,sans-serif;font-size:13px;font-weight:700;padding:3px 11px;border-radius:99px;background:var(--gold);color:var(--on-gold);vertical-align:middle;-webkit-text-fill-color:var(--on-gold)}
+.pill{display:inline-block;font-size:12px;padding:2px 10px;border-radius:99px;border:1px solid var(--gold-lo);color:var(--gtext)}
+.plat{display:grid;grid-template-columns:1fr auto;gap:6px 18px;padding:18px 0;border-bottom:1px solid var(--line);align-items:center}
+.plat.you{background:linear-gradient(90deg,var(--glow),transparent);margin:0 -14px;padding:18px 14px;border-radius:12px;box-shadow:inset 3px 0 0 var(--gold)}
+.plat h3{margin:0}.plat p{margin:0;color:var(--muted);font-size:14px}
+code,.hash{font-family:ui-monospace,Consolas,monospace;font-size:12.5px;word-break:break-all;background:var(--panel);border:1px solid var(--line);color:var(--gtext);border-radius:8px;padding:2px 7px}
+.more,.lock{color:var(--gtext)}.lock{display:inline-flex;gap:6px;align-items:center}
+details{border-bottom:1px solid var(--line);padding:16px 0}
+summary{cursor:pointer;display:flex;gap:14px;align-items:baseline;font-weight:600;font-size:18px;list-style:none}summary::-webkit-details-marker{display:none}
+summary::after{content:"+";color:var(--gold);font-size:22px;line-height:1;margin-left:6px}details[open] summary::after{content:"\2013"}
+summary span{color:var(--muted);font-weight:400;font-size:14px;margin-left:auto}details ul{margin:12px 0 4px;padding-left:20px;color:var(--muted)}details li{margin:5px 0}li::marker{color:var(--gold)}
+dl.f{display:grid;grid-template-columns:230px 1fr;gap:0 40px;margin:0}dl.f dt{font-weight:700;color:var(--gtext);padding:18px 0;border-top:1px solid var(--line)}dl.f dd{margin:0;padding:18px 0;border-top:1px solid var(--line);color:var(--muted)}
+.steps{counter-reset:s;list-style:none;margin:0 0 24px;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.steps li{counter-increment:s;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:22px}
+.steps li::before{content:counter(s);display:grid;place-items:center;width:36px;height:36px;border-radius:50%;margin-bottom:14px;font-weight:800;color:var(--on-gold);background:linear-gradient(135deg,var(--gold-hi),var(--gold-lo))}
+.steps p{margin:0;color:var(--muted);font-size:15px}
+.road{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}.road>div{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:22px;border-top:3px solid var(--gold)}
+.road>div:nth-child(2){border-top-color:var(--gold-lo)}.road>div:nth-child(3){border-top-color:var(--line)}.road ul{padding-left:20px;color:var(--muted);margin:0;font-size:15px}
+.note{margin:24px 0 0;padding:14px 18px;border-left:3px solid var(--gold);background:linear-gradient(90deg,var(--glow),transparent);color:var(--muted);font-size:15px;border-radius:0 10px 10px 0}
+footer{padding:38px 0 64px;border-top:1px solid var(--line);color:var(--muted);font-size:14px}
+@media(max-width:860px){.hero,.latest{grid-template-columns:1fr}.steps,.road{grid-template-columns:1fr}.hero{padding-top:42px}dl.f{grid-template-columns:1fr}dl.f dt{padding-bottom:0;border-bottom:0}dl.f dd{border-top:0;padding-top:4px}nav a.l.h{display:none}.ver{font-size:60px}}
+
+:root[data-theme="light"] body{background:linear-gradient(180deg,#f7f3ea 0,#f0eadb 100%) fixed}
+:root[data-theme="light"] .btn{box-shadow:0 10px 26px -12px rgba(10,79,102,.55)}
+:root[data-theme="light"] .tg{border-color:var(--gold);animation:ring 2.2s ease-out infinite}
+@keyframes ring{0%{box-shadow:0 0 0 0 rgba(14,124,134,.45)}80%,100%{box-shadow:0 0 0 12px rgba(14,124,134,0)}}
+.herologo{width:76px;height:76px;display:block;margin:0 0 20px;filter:drop-shadow(0 12px 26px var(--glow))}
+.brand svg,.herologo,.flogo{border-radius:22%}
+.marq{overflow:hidden;height:34px;display:flex;align-items:center;background:var(--ink);color:var(--bg);font-size:14px;cursor:pointer;border-bottom:1px solid var(--gold-lo)}
+.marq .track{display:flex;width:max-content;animation:run 34s linear infinite}
+.marq:hover .track{animation-play-state:paused}
+.marq .track>span{display:flex;align-items:center;white-space:nowrap}
+.marq .it{display:inline-flex;align-items:center;gap:8px;padding-right:56px}
+.marq b{color:#f8d977}.marq u{text-decoration:none;border:1px solid #f8d977;color:#f8d977;border-radius:99px;padding:0 9px}
+.marq svg,.anon svg{width:18px;height:18px;color:#f8d977;flex:none}
+@keyframes run{to{transform:translateX(-50%)}}
+:root[data-theme="dark"] .marq{display:none}
+.anon{display:none;align-items:center;gap:8px;padding:5px 14px 5px 9px;border-radius:999px;border:1px solid var(--gold-lo);background:linear-gradient(135deg,rgba(233,184,36,.18),rgba(233,184,36,.04));color:var(--gtext);font-weight:600;font-size:14px;white-space:nowrap}
+.anon svg{color:var(--gold)}
+:root[data-theme="dark"] .anon{display:inline-flex}
+.anon.reveal{animation:pop .8s cubic-bezier(.2,1.5,.4,1) both}
+@keyframes pop{0%{opacity:0;transform:translateY(-10px) scale(.7);filter:blur(5px)}60%{box-shadow:0 0 0 10px rgba(233,184,36,.18)}100%{box-shadow:0 0 0 0 transparent}}
+footer .wrap{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.flogo{width:28px;height:28px}
+@media(max-width:560px){.anon .hi{display:none}.tg .tl{display:none}.tg{padding:0 11px}}
+@media(prefers-reduced-motion:reduce){.marq .track,.tg,.anon.reveal{animation:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="logo" viewBox="0 0 120 120"><rect width="120" height="120" rx="26" fill="#0b0a06"/><g transform="translate(60 60) scale(1.12) translate(-60 -60)"><path fill="none" stroke="#d4af37" stroke-width="7" stroke-linejoin="round" d="M60 14C86 14 106 32 106 56C106 80 86 98 60 98C54 98 49 97 44 95L22 106L28 86C18 77 14 67 14 56C14 32 34 14 60 14Z"/><path fill="#d4af37" fill-rule="evenodd" d="M27 44C44 28 76 28 93 44L94 57C91 67 82 70 75 64C72 61 71 58 71 55L71 41C65 38 55 38 49 41L49 55C49 58 48 61 45 64C38 70 29 67 26 57Z M31 53A7 4 0 1 0 45 53A7 4 0 1 0 31 53Z M75 53A7 4 0 1 0 89 53A7 4 0 1 0 75 53Z"/><path fill="#d4af37" d="M55.85 55A6.5 6.5 0 1 1 64.15 55L66.5 64L53.5 64Z"/><g stroke="#d4af37" stroke-width="3.4" stroke-linecap="round"><line x1="36" y1="78.2" x2="36" y2="79.8"/><line x1="42" y1="76.2" x2="42" y2="81.8"/><line x1="48" y1="73.7" x2="48" y2="84.3"/><line x1="54" y1="71.2" x2="54" y2="86.8"/><line x1="60" y1="69.7" x2="60" y2="88.3"/><line x1="66" y1="71.2" x2="66" y2="86.8"/><line x1="72" y1="73.7" x2="72" y2="84.3"/><line x1="78" y1="76.2" x2="78" y2="81.8"/><line x1="84" y1="78.2" x2="84" y2="79.8"/></g></g></symbol><symbol id="hood" viewBox="0 0 24 24"><path fill="currentColor" fill-rule="evenodd" d="M12 2C7.6 2 5 5.4 5 9.5c0 1.5.4 2.9 1.2 4C4.2 14.8 3 17 3 20v2h18v-2c0-3-1.2-5.2-3.2-6.5.8-1.1 1.2-2.5 1.2-4C19 5.4 16.4 2 12 2zM12 6c-2.7 0-4.3 1.8-4.3 4.2s1.6 4.2 4.3 4.2 4.3-1.8 4.3-4.2S14.7 6 12 6z"/><circle cx="10.3" cy="10.2" r=".85" fill="currentColor"/><circle cx="13.7" cy="10.2" r=".85" fill="currentColor"/></symbol></defs></svg>
+<header class="top">
+<nav><div class="wrap">
+<a class="brand" href="#top"><svg width="34" height="34" aria-hidden="true"><use href="#logo"/></svg>AnonChat</a>
+<a class="l h" href="#download">Download</a><a class="l h" href="#start">Get started</a><a class="l h" href="#features">Features</a><a class="l h" href="#history">Releases</a><a class="l" href="#about">About</a>
+<span class="anon" id="anonTab" aria-live="polite"><svg aria-hidden="true"><use href="#hood"/></svg><span><span class="hi">Welcome, </span>anonymous</span></span>
+<button class="tg" id="theme" aria-label="Toggle day or anonymous night theme" aria-pressed="false"><span class="ti">☀</span><span class="tl">Day</span></button></div></nav>
+<div class="marq" id="marq" role="button" tabindex="0" aria-label="Click to go anonymous: switch to the night theme"><div class="track" id="track"></div></div>
+</header>
+
+<main id="top" class="wrap">
+<div class="hero">
+ <div>
+  <svg class="herologo" aria-hidden="true"><use href="#logo"/></svg>
+  <h1>Talk freely. <span class="gold">Your real name never has to.</span></h1>
+  <p class="lead">AnonChat gives everyone a codename and seals messages, voice notes, files and calls on your own device before they leave it. It runs on a server you control, on Windows, Android, Mac and Linux, with no profile that follows you around.</p>
+  <div class="cta"><a class="btn" id="heroDl" href="#download">Download AnonChat</a><a class="btn ghost" href="#start">How to get started</a></div>
+  <p class="small" id="heroMeta">Checking the latest release…</p>
+ </div>
+ <div class="chat" aria-label="Example conversation">
+  <header><span class="dot ok"></span> silent_fox <span class="small" style="margin-left:auto">online</span></header>
+  <div class="msgs">
+   <div class="lock">🔒 Encrypted on your device</div>
+   <div class="m t"><b>silent_fox</b>Did the notes arrive?</div>
+   <div class="m me">Yes, opened them just now.<i>Read · details under the ⋮ menu</i></div>
+   <div class="m t"><b>silent_fox</b>Good. Send the rest at 9 tonight.</div>
+   <div class="m me">Scheduled for 9:00 PM. <span class="more">⋮</span><i><span class="dot warn"></span> Edit, copy or see details</i></div>
+  </div>
+ </div>
+</div>
+
+<section id="download">
+ <h2>Latest release</h2><p class="sub">Install the app, point it at your server, and sign in with your key. Every file below is a build of the same project, from one shared code base.</p>
+ <div class="latest">
+  <div><div class="ver" id="lv">–</div><p id="ld" class="small"></p><p class="small">Released <span id="ldate">–</span></p></div>
+  <div id="plats"></div>
+ </div>
+ <p class="small" style="margin-top:22px"><b>Check your download.</b> On Windows, open PowerShell in the download folder and run <code>Get-FileHash .\AnonChat-Setup-Windows.exe</code>; the result must match the line for that file. The checksums are listed in <code>SHA256.txt</code> on the release page. Only download AnonChat from this page or the official GitHub releases page.</p>
+</section>
+
+<section id="start">
+ <h2>Get started in three steps</h2><p class="sub">Whoever hosts the server does step 1 once. Everyone else only needs steps 2 and 3.</p>
+ <ol class="steps">
+  <li><h3>Host the server</h3><p>One small server program and a MySQL database. The first start creates its own secure certificate and a file that tells the apps where to connect.</p></li>
+  <li><h3>Install the app</h3><p>Run the Windows installer, or install the Android app. Copy the connection file from the host next to the app, or use the pre-pointed build you were given.</p></li>
+  <li><h3>Register and chat</h3><p>Choose a codename, save your key somewhere safe, and start a chat. The small light on the sign-in screen shows green when you are connected.</p></li>
+ </ol>
+ <p class="note">Full, step-by-step instructions are in the Installation Guide that came with your copy of AnonChat.</p>
+</section>
+
+<section id="features">
+ <h2>What it does</h2><p class="sub">Built for people who want a conversation, not an account that collects data about them.</p>
+ <dl class="f">
+  <dt>Codenames, not identities</dt><dd>You chat as a generated or chosen codename with your own picture. Others never see your email; it exists only to stop abuse and recover your account.</dd>
+  <dt>Encrypted on your device</dt><dd>Text, voice notes, scheduled messages, files and the audio and video of calls are sealed before they leave your device (X25519 key exchange, AES-256-GCM, signed by the sender). The server relays ciphertext it cannot read, and refuses plain text unless its owner deliberately allows it.</dd>
+  <dt>Keys that rotate</dt><dd>Your encryption keys change on a schedule and old ones are deleted, so a key stolen later cannot open older conversations. Safety numbers let two people confirm they are really talking to each other.</dd>
+  <dt>Voice and video calls</dt><dd>Studio-quality voice with echo cancellation, a voice mask, video that drops frames instead of lagging, a call that ends on both sides at once, and a 25-second grace period if your connection blips.</dd>
+  <dt>Edit, copy and details</dt><dd>Every message has a ⋮ menu with its details, copy and edit. You can edit a message until the other person has seen it, and for five minutes after. Scheduled messages can be edited or cancelled until they are sent.</dd>
+  <dt>Scheduled and disappearing</dt><dd>Write now, deliver later: a scheduled message waits on the server and appears at the chosen time even if you’re offline. Rooms can also make messages vanish.</dd>
+  <dt>Emoji, stickers and live reactions</dt><dd>A full emoji picker with categories and search, built-in sticker packs, floating hearts, and typed live reactions in big colourful letters with real colour emoji.</dd>
+  <dt>Files and Shorts</dt><dd>Review a voice note or a 60-second circular selfie video before sending, and choose when to download what you receive.</dd>
+  <dt>Rooms with real roles</dt><dd>Creators wear the crown, admins are marked, and permissions are enforced by the server, not just hidden in the interface.</dd>
+  <dt>Burn an identity</dt><dd>If a codename is no longer safe, burn it: it is disconnected at once, shown as burnt to your contacts, and fully erased after 24 hours, so the name and email can be used again with nothing linking back.</dd>
+  <dt>App lock and recovery</dt><dd>Protect the app with a PIN, and recover access with security questions or an emailed code.</dd>
+  <dt>One app, every screen</dt><dd>The same app adapts to what it runs on: a two-pane layout on laptops and tablets, a single pane on phones.</dd>
+  <dt>Yours to host</dt><dd>One small server and a MySQL database. No third-party service sits between you and your people.</dd>
+ </dl>
+</section>
+
+<section id="history">
+ <h2>Release history</h2><p class="sub">What changed, newest first.</p>
+ <div id="hist"></div>
+</section>
+
+<section id="about">
+ <h2>About</h2>
+ <p class="sub">AnonChat is a chat system written in C++ with Qt: a client app for desktop and phones, a WebSocket server backed by MySQL, and a Windows installer. It began as a study in how much privacy a chat app can offer while still being pleasant to use.</p>
+ <div class="road">
+  <div><h3>Finished</h3><ul><li>Encrypted text, voice notes, scheduled messages and files</li><li>Encrypted call audio and video</li><li>Safety numbers and rotating keys</li><li>Secure (TLS) connection between app and server</li><li>Windows installer with a guided setup</li></ul></div>
+  <div><h3>Being tested</h3><ul><li>Android app</li><li>Linux build</li><li>Mac, iPhone and iPad (needs a Mac to build and test)</li></ul></div>
+  <div><h3>Being worked on</h3><ul><li>Call alerts when the app is closed (push notifications)</li><li>Stronger key storage on Android and Linux</li><li>More sticker packs</li><li>Sign in with Google</li></ul></div>
+ </div>
+ <p class="note">We say what is finished and what isn’t. Anything under “Being tested” or “Being worked on” may be incomplete, so please don’t rely on it for sensitive material yet.</p>
+</section>
+</main>
+<footer><div class="wrap"><svg class="flogo" aria-hidden="true"><use href="#logo"/></svg><span>AnonChat · <span id="fv">–</span> · Questions or problems? Contact the administrator of your server.</span></div></footer>
+
+<script>
+// ---- EDIT HERE: add a new object to the TOP of this list for each release. ----
+// url: link to the file on your server.  sha256: paste the checksum ("" hides it).  os: windows | android | mac | linux
+// To publish a new release: copy the first block, change version/date/notes/files, and paste it above it.
+let RELEASES=[
+{version:"1.0.0",date:"2026-12-10",tag:"First release",summary:"The first public version of AnonChat.",
+ files:[
+  {os:"windows",name:"Windows installer",file:"AnonChat-Setup-1.0.0.exe",url:"",size:"",sha256:"",note:"Windows 10 or 11, 64-bit. Download link goes live at launch."},
+  {os:"android",name:"Android app",file:"",url:"",size:"",sha256:"",note:"In testing",state:"Testing"},
+  {os:"linux",name:"Linux (build from source)",file:"",url:"",size:"",sha256:"",note:"Source build only for now"},
+  {os:"mac",name:"Mac, iPhone and iPad",file:"",url:"",size:"",sha256:"",note:"Planned: needs a Mac to build and test"}],
+ notes:["Codenames instead of identities, with your own picture","Text, voice notes, scheduled messages, files and call audio and video encrypted on your device","Rotating encryption keys and safety numbers","Voice and video calls with call history","Edit, copy and details from the message menu; scheduled messages you can edit or cancel","Emoji picker, sticker packs and live reactions","Room roles enforced by the server","Burn an identity: disconnected at once, erased after 24 hours","Account recovery by security questions or emailed code, plus a PIN app lock"]}
+];
+const OWNER="Mankin777",REPO="AnonChat";
+const NAMES={windows:"AnonChat-Setup-Windows.exe",mac:"AnonChat-Setup-macOS.zip",linux:"AnonChat-Setup-Linux.run",android:"AnonChat.apk"};
+const $=s=>document.querySelector(s);
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+// Order matters: Android reports "Linux" and iPhone reports "Mac", so check those first.
+const ua=navigator.userAgent;
+const my=/Android/i.test(ua)?"android":/iPhone|iPad|iPod|Macintosh|Mac OS/i.test(ua)?"mac":/Win/i.test(ua)?"windows":/Linux|X11|CrOS/i.test(ua)?"linux":"windows";
+const osName={windows:"Windows",android:"Android",mac:"Mac",linux:"Linux"};
+function fmt(d){try{return new Date(d+"T00:00:00").toLocaleDateString(undefined,{year:"numeric",month:"long",day:"numeric"})}catch(e){return d}}
+function safeUrl(u){return /^(https?:\/\/|\/|\.\/|downloads\/)/i.test(u)||/^[\w.\-\/]+$/.test(u)?u:""}   // blocks javascript: links
+function render(){
+ const L=RELEASES[0];$("#lv").innerHTML=esc(L.version)+(L.tag?'<span class="tag">'+esc(L.tag)+'</span>':"");
+ $("#ld").textContent=L.summary||"";$("#ldate").textContent=fmt(L.date);$("#fv").textContent="Version "+L.version;
+ $("#plats").innerHTML=L.files.map(f=>{const u=safeUrl(f.url||"");const ok=!!u;
+  return '<div class="plat'+(f.os===my?" you":"")+'"><div><h3>'+esc(f.name)+(f.state?'<span class="pill">'+esc(f.state)+'</span>':"")+(f.os===my?' <span class="small">· your system</span>':"")+'</h3><p>'+esc(f.note||"")+(f.size?" · "+esc(f.size):"")+'</p>'+(f.sha256?'<p>SHA-256 <span class="hash">'+esc(f.sha256)+'</span></p>':"")+'</div>'+(ok?'<a class="btn" href="'+esc(u)+'" download>Download</a>':'<a class="btn ghost" aria-disabled="true">Not available yet</a>')+'</div>'}).join("");
+ const mine=L.files.find(f=>f.os===my&&safeUrl(f.url||""))||L.files.find(f=>safeUrl(f.url||""));
+ if(mine){$("#heroDl").href=safeUrl(mine.url);$("#heroDl").textContent="Download for "+(osName[mine.os]||"your device");}
+ $("#heroMeta").textContent="Version "+L.version+" · released "+fmt(L.date);
+ $("#hist").innerHTML=RELEASES.map((r,i)=>'<details'+(i===0?" open":"")+'><summary>'+esc(r.version)+' <span>'+esc(fmt(r.date))+'</span></summary><p class="small" style="margin:8px 0 0">'+esc(r.summary||"")+'</p><ul>'+(r.notes||[]).map(n=>"<li>"+esc(n)+"</li>").join("")+'</ul></details>').join("");
+}
+render();
+// Pulls the newest published GitHub release: version, date and the download links. Before the first release it quietly does nothing.
+fetch("https://api.github.com/repos/"+OWNER+"/"+REPO+"/releases/latest",{headers:{Accept:"application/vnd.github+json"}}).then(r=>r.ok?r.json():null).then(j=>{
+ if(!j||!j.assets)return;const L=RELEASES[0];L.version=(j.tag_name||L.version).replace(/^v/i,"");L.date=(j.published_at||L.date).slice(0,10);
+ if(j.body)L.notes=j.body.split(/\r?\n/).map(s=>s.replace(/^[-*\s]+/,"").trim()).filter(Boolean).slice(0,12);
+ L.files.forEach(f=>{const a=j.assets.find(x=>x.name===NAMES[f.os]);if(a){f.url=a.browser_download_url;f.file=a.name;f.size=(a.size/1048576).toFixed(1)+" MB";f.state="";if(f.note&&/testing|Planned|goes live/i.test(f.note))f.note=""}});
+ render()}).catch(()=>{});
+// If you host a releases.json next to this page it replaces the list above (same shape).
+fetch("releases.json",{cache:"no-store"}).then(r=>r.ok?r.json():null).then(j=>{if(Array.isArray(j)&&j.length){RELEASES=j;render()}}).catch(()=>{});
+const root=document.documentElement,tm=document.querySelector('meta[name=theme-color]');
+const HOOD='<svg aria-hidden="true"><use href="#hood"/></svg>';
+const item='<span class="it">'+HOOD+'<span>You\u2019re in <b>daylight mode</b>, where you can be seen. Click <u>\u25d0 Day</u> to go anonymous</span></span>';
+$("#track").innerHTML='<span>'+item.repeat(4)+'</span><span aria-hidden="true">'+item.repeat(4)+'</span>';
+function setTheme(t,user){root.dataset.theme=t;if(user){try{localStorage.setItem("theme",t)}catch(e){}}
+ tm.content=t==="dark"?"#0a0a0b":"#f5f1e7";const b=$("#theme");b.setAttribute("aria-pressed",t==="dark");
+ b.querySelector(".ti").textContent=t==="dark"?"\u263e":"\u2600";b.querySelector(".tl").textContent=t==="dark"?"Night":"Day";
+ const a=$("#anonTab");a.classList.remove("reveal");if(t==="dark"&&user){void a.offsetWidth;a.classList.add("reveal")}}
+const flip=()=>setTheme(root.dataset.theme==="dark"?"light":"dark",true);
+setTheme(root.dataset.theme==="dark"?"dark":"light",false);
+$("#theme").onclick=flip;$("#marq").onclick=flip;
+$("#marq").onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();flip()}};
+</script>
+</body>
+</html>
