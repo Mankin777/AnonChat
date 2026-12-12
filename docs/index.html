@@ -6,8 +6,8 @@
 <title>AnonChat – private conversations, your name stays yours</title>
 <meta name="description" content="AnonChat: codenames instead of identities, messages, files and calls encrypted on your own device, on a server you control. Windows, Android, Mac and Linux.">
 <meta name="theme-color" content="#f5f1e7">
-<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
-<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Crect width='120' height='120' rx='26' fill='%230b0a06'/%3E%3Cg transform='translate(60 60) scale(1.12) translate(-60 -60)'%3E%3Cpath fill='none' stroke='%23d4af37' stroke-width='7' stroke-linejoin='round' d='M60 14C86 14 106 32 106 56C106 80 86 98 60 98C54 98 49 97 44 95L22 106L28 86C18 77 14 67 14 56C14 32 34 14 60 14Z'/%3E%3Cpath fill='%23d4af37' fill-rule='evenodd' d='M27 44C44 28 76 28 93 44L94 57C91 67 82 70 75 64C72 61 71 58 71 55L71 41C65 38 55 38 49 41L49 55C49 58 48 61 45 64C38 70 29 67 26 57Z M31 53A7 4 0 1 0 45 53A7 4 0 1 0 31 53Z M75 53A7 4 0 1 0 89 53A7 4 0 1 0 75 53Z'/%3E%3Cpath fill='%23d4af37' d='M55.85 55A6.5 6.5 0 1 1 64.15 55L66.5 64L53.5 64Z'/%3E%3Cg stroke='%23d4af37' stroke-width='3.4' stroke-linecap='round'%3E%3Cline x1='36' y1='78.2' x2='36' y2='79.8'/%3E%3Cline x1='42' y1='76.2' x2='42' y2='81.8'/%3E%3Cline x1='48' y1='73.7' x2='48' y2='84.3'/%3E%3Cline x1='54' y1='71.2' x2='54' y2='86.8'/%3E%3Cline x1='60' y1='69.7' x2='60' y2='88.3'/%3E%3Cline x1='66' y1='71.2' x2='66' y2='86.8'/%3E%3Cline x1='72' y1='73.7' x2='72' y2='84.3'/%3E%3Cline x1='78' y1='76.2' x2='78' y2='81.8'/%3E%3Cline x1='84' y1='78.2' x2='84' y2='79.8'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <script>try{document.documentElement.dataset.theme=localStorage.getItem("theme")==="dark"?"dark":"light"}catch(e){document.documentElement.dataset.theme="light"}</script>
 <!-- No external fonts or scripts: opening this page never contacts a third party, which matches what the app promises. -->
 <style>
@@ -131,7 +131,7 @@ footer .wrap{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.flogo{widt
   <div><div class="ver" id="lv">–</div><p id="ld" class="small"></p><p class="small">Released <span id="ldate">–</span></p></div>
   <div id="plats"></div>
  </div>
- <p class="small" style="margin-top:22px"><b>Check your download.</b> On Windows, open PowerShell in the download folder and run <code>Get-FileHash .\AnonChat-Setup-Windows.exe</code>; the result must match the line for that file. The checksums are listed in <code>SHA256.txt</code> on the release page. Only download AnonChat from this page or the official GitHub releases page.</p>
+ <p class="small" style="margin-top:22px"><b>Check your download.</b> On Windows, open PowerShell in the download folder and run <code>Get-FileHash .\AnonChat-Setup.exe</code>; the result must match the checksum shown for that file. Only download AnonChat from your own server's page.</p>
 </section>
 
 <section id="start">
@@ -194,8 +194,6 @@ let RELEASES=[
   {os:"mac",name:"Mac, iPhone and iPad",file:"",url:"",size:"",sha256:"",note:"Planned: needs a Mac to build and test"}],
  notes:["Codenames instead of identities, with your own picture","Text, voice notes, scheduled messages, files and call audio and video encrypted on your device","Rotating encryption keys and safety numbers","Voice and video calls with call history","Edit, copy and details from the message menu; scheduled messages you can edit or cancel","Emoji picker, sticker packs and live reactions","Room roles enforced by the server","Burn an identity: disconnected at once, erased after 24 hours","Account recovery by security questions or emailed code, plus a PIN app lock"]}
 ];
-const OWNER="Mankin777",REPO="AnonChat";
-const NAMES={windows:"AnonChat-Setup-Windows.exe",mac:"AnonChat-Setup-macOS.zip",linux:"AnonChat-Setup-Linux.run",android:"AnonChat.apk"};
 const $=s=>document.querySelector(s);
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 // Order matters: Android reports "Linux" and iPhone reports "Mac", so check those first.
@@ -215,17 +213,11 @@ function render(){
  $("#hist").innerHTML=RELEASES.map((r,i)=>'<details'+(i===0?" open":"")+'><summary>'+esc(r.version)+' <span>'+esc(fmt(r.date))+'</span></summary><p class="small" style="margin:8px 0 0">'+esc(r.summary||"")+'</p><ul>'+(r.notes||[]).map(n=>"<li>"+esc(n)+"</li>").join("")+'</ul></details>').join("");
 }
 render();
-// Pulls the newest published GitHub release: version, date and the download links. Before the first release it quietly does nothing.
-fetch("https://api.github.com/repos/"+OWNER+"/"+REPO+"/releases/latest",{headers:{Accept:"application/vnd.github+json"}}).then(r=>r.ok?r.json():null).then(j=>{
- if(!j||!j.assets)return;const L=RELEASES[0];L.version=(j.tag_name||L.version).replace(/^v/i,"");L.date=(j.published_at||L.date).slice(0,10);
- if(j.body)L.notes=j.body.split(/\r?\n/).map(s=>s.replace(/^[-*\s]+/,"").trim()).filter(Boolean).slice(0,12);
- L.files.forEach(f=>{const a=j.assets.find(x=>x.name===NAMES[f.os]);if(a){f.url=a.browser_download_url;f.file=a.name;f.size=(a.size/1048576).toFixed(1)+" MB";f.state="";if(f.note&&/testing|Planned|goes live/i.test(f.note))f.note=""}});
- render()}).catch(()=>{});
 // If you host a releases.json next to this page it replaces the list above (same shape).
 fetch("releases.json",{cache:"no-store"}).then(r=>r.ok?r.json():null).then(j=>{if(Array.isArray(j)&&j.length){RELEASES=j;render()}}).catch(()=>{});
 const root=document.documentElement,tm=document.querySelector('meta[name=theme-color]');
 const HOOD='<svg aria-hidden="true"><use href="#hood"/></svg>';
-const item='<span class="it">'+HOOD+'<span>You\u2019re in <b>daylight mode</b>, where you can be seen. Click <u>\u25d0 Day</u> to go anonymous</span></span>';
+const item='<span class="it">'+HOOD+'<span>Technology is neutral, but human intentions are questionable</span></span>';
 $("#track").innerHTML='<span>'+item.repeat(4)+'</span><span aria-hidden="true">'+item.repeat(4)+'</span>';
 function setTheme(t,user){root.dataset.theme=t;if(user){try{localStorage.setItem("theme",t)}catch(e){}}
  tm.content=t==="dark"?"#0a0a0b":"#f5f1e7";const b=$("#theme");b.setAttribute("aria-pressed",t==="dark");
